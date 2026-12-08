@@ -89,11 +89,27 @@ PRICE_NOTE = "Harga mengikuti etalase Shopee per 8 Desember 2026 dan dapat berub
 # ============================================================================
 
 HERE = Path(__file__).parent
-IMG = "app/static/"  # file di folder ./static disajikan Streamlit di /app/static/
+STATIC = HERE / "static"
+
+
+@st.cache_data(show_spinner=False)
+def src(name: str) -> str:
+    """Gambar di folder ./static dimuat langsung ke halaman (data URI).
+
+    Cara ini tidak bergantung pada pengaturan static serving Streamlit,
+    jadi gambar tetap tampil walau folder .streamlit tidak ikut ter-upload
+    atau aplikasi diletakkan di subfolder repository.
+    """
+    path = STATIC / name
+    if not path.exists():
+        return ""
+    mime = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png",
+            ".webp": "image/webp", ".svg": "image/svg+xml"}.get(path.suffix.lower(), "image/jpeg")
+    return f"data:{mime};base64," + base64.b64encode(path.read_bytes()).decode()
 
 st.set_page_config(
     page_title="Abon Ayam Krakatau — Lezat di Setiap Seratnya",
-    page_icon=Image.open(HERE / "static" / "favicon.png"),
+    page_icon=Image.open(STATIC / "favicon.png"),
     layout="wide",
     initial_sidebar_state="collapsed",
 )
@@ -372,7 +388,7 @@ def nav() -> str:
     return f"""
 <nav class="nav" aria-label="Navigasi utama"><div class="wrap">
   <a class="nav-logo" href="#top" aria-label="Krakatau Abon Indonesia, kembali ke atas">
-    <img src="{IMG}logo.jpg" alt="Logo Abon Ayam Krakatau" width="122" height="44"></a>
+    <img src="{src('logo.jpg')}" alt="Logo Abon Ayam Krakatau" width="122" height="44"></a>
   <div class="nav-links">
     <a href="#produk">Produk</a><a href="#keunggulan">Keunggulan</a>
     <a href="#tentang">Tentang Kami</a><a href="#faq">FAQ</a><a href="#pesan">Cara Pesan</a>
@@ -408,7 +424,7 @@ def hero() -> str:
     </div>
   </div>
   <div class="hero-visual">
-    <img src="{IMG}paket.jpg" alt="Kemasan Abon Ayam Krakatau hitam dan oranye" width="800" height="1000">
+    <img src="{src('paket.jpg')}" alt="Kemasan Abon Ayam Krakatau hitam dan oranye" width="800" height="1000">
     <div class="price-tag"><small>Mulai dari</small><b>Rp69.000</b></div>
   </div>
 </div></header>"""
@@ -447,7 +463,7 @@ def products() -> str:
         btn_cls = "btn-or" if p["featured"] else "btn-dark"
         cards.append(f"""
 <article class="{cls}">
-  <div class="card-img"><img src="{IMG}{p['image']}" alt="{escape(p['alt'])}" loading="lazy" width="600" height="600">
+  <div class="card-img"><img src="{src(p['image'])}" alt="{escape(p['alt'])}" loading="lazy" width="600" height="600">
     <span class="badge">{escape(p['badge'])}</span></div>
   <div class="card-body">
     <div class="card-meta">{escape(p['rating'])}</div>
@@ -480,7 +496,7 @@ def ages() -> str:
     m = "".join(f'<div class="moment"><b>{escape(a)}</b><span>{escape(b)}</span></div>' for a, b in data)
     return f"""
 <section class="sec" style="background:#111" aria-labelledby="ages-h"><div class="wrap ages">
-  <div class="ages-img"><img src="{IMG}pour350.jpg" alt="Abon ayam Krakatau dituang ke mangkuk" loading="lazy" width="676" height="900"></div>
+  <div class="ages-img"><img src="{src('pour350.jpg')}" alt="Abon ayam Krakatau dituang ke mangkuk" loading="lazy" width="676" height="900"></div>
   <div>
     <div class="sec-head" style="margin-bottom:28px"><div class="eyebrow">Untuk semua umur</div>
       <h2 id="ages-h">Satu abon, untuk <span class="or">seisi rumah.</span></h2></div>
@@ -510,7 +526,7 @@ def about() -> str:
     </div>
     <div class="legal">{icon("shield", 20, "#C25E00")}P-IRT No. {PIRT}</div>
   </div>
-  <div class="about-img"><img src="{IMG}bowl600.jpg" alt="Abon ayam Krakatau dalam mangkuk" loading="lazy" width="676" height="900"></div>
+  <div class="about-img"><img src="{src('bowl600.jpg')}" alt="Abon ayam Krakatau dalam mangkuk" loading="lazy" width="676" height="900"></div>
 </div></section>"""
 
 
@@ -565,7 +581,7 @@ def order() -> str:
   <div class="sec-head"><div class="eyebrow">Cara pesan</div><h2>Tiga langkah, abon sampai rumah.</h2></div>
   <div class="steps">{s}</div>
   <div class="order-box">
-    <img src="{IMG}qr.png" alt="Kode QR menuju toko Shopee Krakatau Abon Indonesia" width="150" height="150">
+    <img src="{src('qr.png')}" alt="Kode QR menuju toko Shopee Krakatau Abon Indonesia" width="150" height="150">
     <div>
       <h3>Scan &amp; belanja di Shopee</h3>
       <p>Toko resmi: {escape(BRAND)} · {SHOPEE_URL.replace("https://", "")}</p>
@@ -599,7 +615,7 @@ def footer() -> str:
            f'{icon("chat", 28, "#FFFFFF")}</a>' if WHATSAPP_NUMBER else "")
     return f"""
 <div class="foot" role="contentinfo"><div class="wrap">
-  <div><img src="{IMG}logo.jpg" alt="Logo Abon Ayam Krakatau" width="150" height="54" style="height:54px;width:auto;border-radius:6px">
+  <div><img src="{src('logo.jpg')}" alt="Logo Abon Ayam Krakatau" width="150" height="54" style="height:54px;width:auto;border-radius:6px">
     <p style="margin-top:14px">{escape(COMPANY)}<br>{escape(ADDRESS)}<br>P-IRT No. {PIRT}</p></div>
   <div><h4>Jelajahi</h4><ul><li><a href="#produk">Produk</a></li><li><a href="#keunggulan">Keunggulan</a></li>
     <li><a href="#tentang">Tentang Kami</a></li><li><a href="#faq">FAQ</a></li><li><a href="#pesan">Cara Pesan</a></li></ul></div>
